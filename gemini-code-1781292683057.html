@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Draft Histórico da Copa do Brasil</title>
+<style>
+:root {
+  --green-pitch: #2d7a43;
+  --green-accent: #216335;
+  --line-color: rgba(255, 255, 255, 0.4);
+  --bg-cream: #f5f3ec;
+  --dark-accent: #111111;
+  --card-bg: #ffffff;
+}
+
+* { 
+  box-sizing: border-box; 
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 700;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-cream);
+  color: var(--dark-accent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+/* Cabeçalho do Jogo com a Logo 11x11 */
+.game-header {
+  width: 1250px;
+  display: flex;
+  align-items: center;
+  margin-bottom: 15px;
+  padding: 0 10px;
+}
+
+.logo-11x11 {
+  background: var(--dark-accent);
+  color: #fff;
+  padding: 6px 14px;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -1px;
+  border-radius: 4px;
+  margin-right: 15px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.game-title {
+  font-size: 18px;
+  text-transform: uppercase;
+  color: var(--dark-accent);
+  letter-spacing: 0.5px;
+}
+
+.game-container {
+  display: flex;
+  width: 1250px;
+  gap: 20px;
+  align-items: stretch;
+}
+
+.panel {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+  display: flex;
+  flex-direction: column;
+}
+
+.left-panel { width: 330px; gap: 15px; }
+.right-panel { width: 330px; }
+
+.section-title {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #111;
+}
+
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.options-grid.two-cols { grid-template-columns: repeat(2, 1fr); }
+
+.opt-btn {
+  background: #fcfcfc;
+  border: 1px solid #e6e6e6;
+  padding: 12px 4px;
+  font-size: 11px;
+  cursor: pointer;
+  border-radius: 6px;
+  text-align: center;
+  color: #111;
+  transition: all 0.2s ease;
+}
+.opt-btn.active {
+  background: var(--green-accent);
+  color: #fff;
+  border-color: var(--green-accent);
+}
+
+.draft-box {
+  border: 1px dashed #ccc;
+  border-radius: 8px;
+  padding: 16px;
+  text-align: center;
+  background: #fafafa;
+}
+
+.btn-rolar {
+  width: 100%;
+  background: var(--green-accent);
+  color: #fff;
+  border: none;
+  padding: 16px;
+  font-size: 16px;
+  text-transform: uppercase;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.btn-rolar:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+.reroll-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.btn-sub {
+  flex: 1;
+  padding: 8px;
+  font-size: 10px;
+  background: #fff;
+  border: 1px solid var(--dark-accent);
+  cursor: pointer;
+  border-radius: 4px;
+}
+.btn-sub:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.player-pool {
+  margin-top: 12px;
+  max-height: 220px;
+  overflow-y: auto;
+  text-align: left;
+  border-top: 1px solid #eee;
+  padding-top: 8px;
+}
+.player-card {
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  padding: 10px;
+  margin-bottom: 6px;
+  border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+.player-card:hover { border-color: var(--green-pitch); background: #f4faf5; }
+
+.pitch-container {
+  flex: 1;
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+  display: flex;
+  flex-direction: column;
+}
+
+.pitch {
+  flex: 1;
+  background-color: var(--green-pitch);
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+  min-height: 580px;
+}
+
+.pitch-midline { position: absolute; top: 50%; left: 0; width: 100%; height: 1px; background: var(--line-color); }
+.pitch-center-circle { position: absolute; top: 50%; left: 50%; width: 120px; height: 120px; border: 1px solid var(--line-color); border-radius: 50%; transform: translate(-50%, -50%); }
+.pitch-penalty-top { position: absolute; top: 0; left: 50%; width: 220px; height: 80px; border: 1px solid var(--line-color); border-top: none; transform: translateX(-50%); }
+.pitch-penalty-bottom { position: absolute; bottom: 0; left: 50%; width: 220px; height: 80px; border: 1px solid var(--line-color); border-bottom: none; transform: translateX(-50%); }
+
+.pitch-layer-wrapper {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  padding: 20px 0;
+  z-index: 5;
+}
+.pitch-row { display: flex; justify-content: space-around; width: 100%; }
+
+.pitch-slot {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid #fff;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  cursor: pointer;
+  text-align: center;
+}
+.pitch-slot.highlight { background: rgba(255, 255, 255, 0.4); box-shadow: 0 0 12px #fff; border: 2px dashed #fff; }
+.pitch-slot.filled { background: #ffffff; color: #000; border: 2px solid var(--green-accent); }
+
+.box-score-top { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 15px; }
+.score-circle-container { display: flex; justify-content: center; gap: 10px; margin-bottom: 15px; }
+
+.score-circle {
+  width: 85px; height: 85px;
+  border: 5px solid #f0f0f0; border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.score-circle .num { font-size: 22px; line-height: 22px; }
+.score-circle .lbl { font-size: 8px; color: #888; text-transform: uppercase; text-align: center; }
+
+.box-score-list { flex: 1; display: flex; flex-direction: column; gap: 7px; overflow-y: auto; max-height: 260px; }
+.box-score-row { display: flex; justify-content: space-between; font-size: 11px; border-bottom: 1px solid #f2f2f2; padding-bottom: 4px; color: #444; }
+
+.btn-avancar-torneio { width: 100%; background: var(--green-accent); color: #fff; border: none; padding: 14px; border-radius: 6px; cursor: pointer; margin-top: 10px; font-size: 13px; }
+
+.screen-overlay { display: none; width: 100%; max-width: 900px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+.match-row-box { background: #fafafa; border: 1px solid #eaeaea; padding: 15px 20px; margin-bottom: 15px; border-radius: 8px; }
+.match-flex { display: flex; justify-content: space-between; align-items: center; }
+.match-logs { background: #111; color: #0df243; font-family: monospace; font-size: 11px; padding: 10px; margin-top: 10px; border-radius: 6px; max-height: 140px; overflow-y: auto; }
+
+.stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 20px; }
+.stat-card { background: #f9f9f9; padding: 20px; border-radius: 8px; border: 1px solid #eee; text-align: center; }
+.stat-card .val { font-size: 28px; color: var(--green-accent); font-weight: 800; }
+.action-footer { display: flex; gap: 10px; margin-top: 25px; }
+.btn-secondary { background: #555; color: white; border: none; padding: 16px; border-radius: 8px; font-size: 14px; cursor: pointer; flex: 1; text-transform: uppercase;}
+.btn-primary-action { background: var(--green-accent); color: white; border: none; padding: 16px; border-radius: 8px; font-size: 14px; cursor: pointer; flex: 1; text-transform: uppercase;}
+</style>
+</head>
+<body>
+
+<!-- Cabeçalho Principal do Jogo -->
+<div class="game-header">
+  <div class="logo-11x11">11x11</div>
+  <div class="game-title">Draft Histórico da Copa do Brasil</div>
+</div>
+
+<!-- TELA PRINCIPAL (DRAFT) -->
+<div class="game-container" id="screen-draft-principal">
+  <div class="panel left-panel">
+    <div>
+      <div class="section-title">📋 FORMAÇÃO</div>
+      <div class="options-grid">
+        <button class="opt-btn active" onclick="mudarTatica('4-3-3', this)">4-3-3</button>
+        <button class="opt-btn" onclick="mudarTatica('4-4-2', this)">4-4-2</button>
+        <button class="opt-btn" onclick="mudarTatica('3-5-2', this)">3-5-2</button>
+        <button class="opt-btn" onclick="mudarTatica('4-2-3-1', this)">4-2-3-1</button>
+        <button class="opt-btn" onclick="mudarTatica('4-5-1', this)">4-5-1</button>
+        <button class="opt-btn" onclick="mudarTatica('3-4-3', this)">3-4-3</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">👕 ESTILO</div>
+      <div class="options-grid">
+        <button class="opt-btn" onclick="mudarEstilo('Defensivo', this)">Defensivo</button>
+        <button class="opt-btn active" onclick="mudarEstilo('Equilibrado', this)">Equilibrado</button>
+        <button class="opt-btn" onclick="mudarEstilo('Ofensivo', this)">Ofensivo</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">⏱️ DIFICULDADE</div>
+      <div class="options-grid two-cols">
+        <button class="opt-btn active" id="btn-dif-classico" onclick="mudarDificuldade('Clássico', this)">Clássico</button>
+        <button class="opt-btn" id="btn-dif-almanaque" onclick="mudarDificuldade('De almanaque', this)">De almanaque</button>
+      </div>
+    </div>
+
+    <div class="draft-box">
+      <div id="txt-clube-ano" style="font-size: 13px; margin-bottom: 5px; color:#555;">Sorteie um campeão!</div>
+      <div id="txt-chances-contador" style="font-size: 11px; color:#888; margin-bottom: 10px;">Chances de troca: 3</div>
+      <button class="btn-rolar" id="btn-gerar-trigger" onclick="sortearEquipeDoAno()">ROLAR 🎲</button>
+      
+      <div class="reroll-actions">
+        <button class="btn-sub" id="btn-alt-time" onclick="trocarApenasTime()" disabled>🔄 Outro Time</button>
+        <button class="btn-sub" id="btn-alt-ano" onclick="trocarApenasAno()" disabled>📅 Outro Ano</button>
+      </div>
+
+      <div class="player-pool" id="container-pool"></div>
+    </div>
+  </div>
+
+  <div class="pitch-container">
+    <div class="pitch">
+      <div class="pitch-midline"></div>
+      <div class="pitch-center-circle"></div>
+      <div class="pitch-penalty-top"></div>
+      <div class="pitch-penalty-bottom"></div>
+      <div class="pitch-layer-wrapper" id="campo-linhas-pos"></div>
+    </div>
+    <div style="font-size: 11px; color:#777; margin-top:10px; text-align:center; font-weight:500;">
+      💡 Dica: Agora "Outro Time" busca novos campeões dinamicamente no tempo!
+    </div>
+  </div>
+
+  <div class="panel right-panel">
+    <div class="box-score-top">
+      <span>BOX SCORE</span>
+      <span id="txt-vagas-contador" style="color:#216335;">0 / 11</span>
+    </div>
+    
+    <div class="score-circle-container">
+      <div class="score-circle">
+        <span class="num" id="txt-media-geral">0</span>
+        <span class="lbl">Geral</span>
+      </div>
+      <div class="score-circle">
+        <span class="num" id="txt-media-ataque">-</span>
+        <span class="lbl">Ataque</span>
+      </div>
+      <div class="score-circle">
+        <span class="num" id="txt-media-defesa">-</span>
+        <span class="lbl">Defesa</span>
+      </div>
+    </div>
+
+    <div class="box-score-list" id="container-resumo-lista"></div>
+    <button class="btn-avancar-torneio" id="btn-ir-simulacao" style="display:none;" onclick="abrirTelaSimulacao()">AVANÇAR PARA JOGOS 🏆</button>
+  </div>
+</div>
+
+<!-- TELA DE SIMULAÇÃO -->
+<div class="screen-overlay" id="screen-campanha-jogos">
+  <h2 style="margin-top:0; font-size:24px;">🏆 Copa do Brasil — Fase de Simulação</h2>
+  
+  <div style="margin-bottom: 20px; display:flex; gap:10px; align-items:center;">
+    <span style="font-size:12px; color:#666;">VELOCIDADE DA SIMULAÇÃO:</span>
+    <button class="opt-btn" id="vel-lenta" onclick="definirVelocidadeSim(200, this)">Lenta</button>
+    <button class="opt-btn active" id="vel-normal" onclick="definirVelocidadeSim(70, this)">Normal</button>
+    <button class="opt-btn" id="vel-rapida" onclick="definirVelocidadeSim(10, this)">Rápida</button>
+  </div>
+
+  <div id="lista-partidas-container"></div>
+
+  <button class="btn-rolar" id="btn-acao-simular" style="margin-top:20px;" onclick="iniciarPartidaAtualMinutoAMinuto()">INICIAR PRÓXIMO CONFRONTO</button>
+  
+  <div class="action-footer" id="container-botoes-pos-torneio" style="display:none;">
+     <button class="btn-secondary" id="btn-ver-card" onclick="exibirTelaDeCardsEstatisticas()">VER CARD 📊</button>
+     <button class="btn-primary-action" id="btn-repetir-jogos" onclick="reiniciarJogoTotalmente()">REPETIR 🔄</button>
+  </div>
+</div>
+
+<!-- TELA DE CARD / ESTATÍSTICAS -->
+<div class="screen-overlay" id="screen-card-stats">
+  <h2 style="margin-top:0; font-size:26px; text-align:center; color: var(--green-accent);">📊 Resumo de Desempenho do Time</h2>
+  <p style="text-align:center; font-weight:500; color:#666; margin-bottom:25px;">Estatísticas consolidadas durante toda a sua trajetória nesta Copa do Brasil</p>
+  
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="lbl">Gols Marcados</div>
+      <div class="val" id="stat-gols-pro">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="lbl">Gols Sofridos</div>
+      <div class="val" id="stat-gols-contra" style="color:#aa0000;">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="lbl">Saldo de Gols</div>
+      <div class="val" id="stat-saldo">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="lbl">Artilheiro Máximo</div>
+      <div class="val" id="stat-artilheiro" style="font-size:18px; padding-top:10px;">Nenhum</div>
+    </div>
+  </div>
+
+  <div style="margin-top:30px; text-align:center;">
+     <button class="btn-rolar" style="width: 250px;" onclick="reiniciarJogoTotalmente()">REPETIR TORNEIO 🔄</button>
+  </div>
+</div>
+
+<script>
+// BANCO DE DATA - CORRIGIDO: Jogadores agora possuem arrays em 'pos' para aceitar múltiplas posições
+const bancoEquipesCampeas = [
+  { clube: "Grêmio", ano: 1989, elenco: [
+    {nome: "Mazarópi", pos: ["GOL"], ovr: 83}, {nome: "Alfinete", pos: ["LD"], ovr: 80}, {nome: "Luis Eduardo", pos: ["ZAG"], ovr: 81}, {nome: "Astengo", pos: ["ZAG"], ovr: 82}, {nome: "Hélcio", pos: ["LE"], ovr: 78}, {nome: "Jansen", pos: ["VOL", "MC"], ovr: 79}, {nome: "Cuca", pos: ["MEI", "MC"], ovr: 85}, {nome: "Lino", pos: ["MC", "MEI"], ovr: 79}, {nome: "Assis", pos: ["PD", "PE"], ovr: 82}, {nome: "Nando", pos: ["CA"], ovr: 80}, {nome: "Paulo Egídio", pos: ["PE", "PD"], ovr: 83}
+  ]},
+  { clube: "Flamengo", ano: 1990, elenco: [
+    {nome: "Zé Carlos", pos: ["GOL"], ovr: 82}, {nome: "Aílton", pos: ["LD", "MC"], ovr: 80}, {nome: "Vitor Hugo", pos: ["ZAG"], ovr: 79}, {nome: "Rogério", pos: ["ZAG"], ovr: 80}, {nome: "Piá", pos: ["LE"], ovr: 78}, {nome: "Uidemar", pos: ["VOL"], ovr: 81}, {nome: "Junior", pos: ["MC", "MEI"], ovr: 88}, {nome: "Bobô", pos: ["MEI"], ovr: 84}, {nome: "Renato Gaúcho", pos: ["PD", "CA"], ovr: 87}, {nome: "Gaúcho", pos: ["CA"], ovr: 85}, {nome: "Zinho", pos: ["PE", "MEI"], ovr: 85}
+  ]},
+  { clube: "Criciúma", ano: 1991, elenco: [
+    {nome: "Alexandre", pos: ["GOL"], ovr: 81}, {nome: "Sarandi", pos: ["LD"], ovr: 78}, {nome: "Vilmar", pos: ["ZAG"], ovr: 80}, {nome: "Altair", pos: ["ZAG"], ovr: 79}, {nome: "Itá", pos: ["LE"], ovr: 81}, {nome: "Roberto Cavalo", pos: ["VOL", "MC"], ovr: 83}, {nome: "Grizzo", pos: ["MEI"], ovr: 82}, {nome: "Zé Roberto", pos: ["MC"], ovr: 79}, {nome: "Jairo Lenzi", pos: ["PE", "PD"], ovr: 82}, {nome: "Gelson", pos: ["PD", "CA"], ovr: 79}, {nome: "Soares", pos: ["CA"], ovr: 82}
+  ]},
+  { clube: "Internacional", ano: 1992, elenco: [
+    {nome: "Gato Fernández", pos: ["GOL"], ovr: 82}, {nome: "Célio Silva", pos: ["ZAG"], ovr: 83}, {nome: "Pingha", pos: ["ZAG"], ovr: 81}, {nome: "Célio Lino", pos: ["LD"], ovr: 77}, {nome: "Daniel Franco", pos: ["LE"], ovr: 78}, {nome: "Ricardo", pos: ["VOL"], ovr: 80}, {nome: "Marquinhos", pos: ["MC"], ovr: 79}, {nome: "Caíco", pos: ["MEI", "MC"], ovr: 81}, {nome: "Maurício", pos: ["PD"], ovr: 80}, {nome: "Gérson", pos: ["CA"], ovr: 83}, {nome: "Jairo Lenzi", pos: ["PE"], ovr: 79}
+  ]},
+  { clube: "Juventude", ano: 1999, elenco: [
+    {nome: "Emerson", pos: ["GOL"], ovr: 82}, {nome: "Marcos Teixeira", pos: ["LD"], ovr: 78}, {nome: "Capone", pos: ["ZAG"], ovr: 82}, {nome: "Picoli", pos: ["ZAG"], ovr: 80}, {nome: "Dênis", pos: ["LE"], ovr: 79}, {nome: "Flávio", pos: ["VOL"], ovr: 81}, {nome: "Lauro", pos: ["MC"], ovr: 80}, {nome: "Wallace", pos: ["MEI", "MC"], ovr: 79}, {nome: "Maurício", pos: ["PD"], ovr: 81}, {nome: "Baby", pos: ["PE"], ovr: 78}, {nome: "Christian", pos: ["CA"], ovr: 83}
+  ]},
+  { clube: "Cruzeiro", ano: 2003, elenco: [
+    {nome: "Gomes", pos: ["GOL"], ovr: 84}, {nome: "Maurinho", pos: ["LD"], ovr: 81}, {nome: "Cris", pos: ["ZAG"], ovr: 85}, {nome: "Edu Dracena", pos: ["ZAG"], ovr: 83}, {nome: "Leandro", pos: ["LE"], ovr: 82}, {nome: "Maldonado", pos: ["VOL"], ovr: 83}, {nome: "Augusto Recife", pos: ["MC", "VOL"], ovr: 79}, {nome: "Alex", pos: ["MEI"], ovr: 94}, {nome: "Aristizábal", pos: ["CA"], ovr: 86}, {nome: "Deivid", pos: ["PD", "CA"], ovr: 83}, {nome: "Mota", pos: ["PE", "CA"], ovr: 81}
+  ]},
+  { clube: "Santo André", ano: 2004, elenco: [
+    {nome: "Júlio César", pos: ["GOL"], ovr: 80}, {nome: "Nelsinho", pos: ["LD"], ovr: 77}, {nome: "Alex", pos: ["ZAG"], ovr: 80}, {nome: "Bebeto", pos: ["ZAG"], ovr: 79}, {nome: "Ronaldo Guiaro", pos: ["LE"], ovr: 78}, {nome: "Dirceu", pos: ["VOL"], ovr: 80}, {nome: "Ramalho", pos: ["MC"], ovr: 79}, {nome: "Elvis", pos: ["MEI"], ovr: 81}, {nome: "Maki", pos: ["PD"], ovr: 78}, {nome: "Sandro Gaúcho", pos: ["CA"], ovr: 83}, {nome: "Osmar", pos: ["PE"], ovr: 79}
+  ]},
+  { clube: "Paulista", ano: 2005, elenco: [
+    {nome: "Rafael Bracali", pos: ["GOL"], ovr: 81}, {nome: "Lucas", pos: ["LD"], ovr: 78}, {nome: "Dema", pos: ["ZAG"], ovr: 79}, {nome: "Rever", pos: ["ZAG"], ovr: 81}, {nome: "Julinho", pos: ["LE"], ovr: 78}, {nome: "Fábio Gomes", pos: ["VOL"], ovr: 80}, {nome: "Amaral", pos: ["MC"], ovr: 79}, {nome: "Canindé", pos: ["MEI", "MC"], ovr: 82}, {nome: "Léo", pos: ["PD"], ovr: 79}, {nome: "Shaw", pos: ["PE"], ovr: 78}, {nome: "Theodoro", pos: ["CA"], ovr: 81}
+  ]},
+  { clube: "Fluminense", ano: 2007, elenco: [
+    {nome: "Fernando Henrique", pos: ["GOL"], ovr: 80}, {nome: "Carlinhos", pos: ["LD"], ovr: 77}, {nome: "Thiago Silva", pos: ["ZAG"], ovr: 86}, {nome: "Luiz Alberto", pos: ["ZAG"], ovr: 79}, {nome: "Junior Cesar", pos: ["LE"], ovr: 80}, {nome: "Fabinho", pos: ["VOL"], ovr: 78}, {nome: "Arouca", pos: ["MC"], ovr: 81}, {nome: "Carlos Alberto", pos: ["MEI", "PE"], ovr: 83}, {nome: "Cicero", pos: ["PE", "MC"], ovr: 80}, {nome: "Alex Dias", pos: ["PD"], ovr: 79}, {nome: "Adriano Magrão", pos: ["CA"], ovr: 81}
+  ]},
+  { clube: "Sport", ano: 2008, elenco: [
+    {nome: "Magrão", pos: ["GOL"], ovr: 83}, {nome: "Luisinho Neto", pos: ["LD"], ovr: 77}, {nome: "Igor", pos: ["ZAG"], ovr: 79}, {nome: "Durval", pos: ["ZAG"], ovr: 83}, {nome: "Dutra", pos: ["LE"], ovr: 80}, {nome: "Daniel Paulista", pos: ["VOL"], ovr: 80}, {nome: "Sandro Goiano", pos: ["MC"], ovr: 79}, {nome: "Francisco Rômulo", pos: ["MEI"], ovr: 78}, {nome: "Carlinhos Bala", pos: ["PD", "PE"], ovr: 82}, {nome: "Luciano Henrique", pos: ["PE", "MEI"], ovr: 80}, {nome: "Enílton", pos: ["CA"], ovr: 79}
+  ]},
+  { clube: "Corinthians", ano: 2009, elenco: [
+    {nome: "Felipe", pos: ["GOL"], ovr: 82}, {nome: "Alessandro", pos: ["LD"], ovr: 79}, {nome: "Chicão", pos: ["ZAG"], ovr: 83}, {nome: "William", pos: ["ZAG"], ovr: 80}, {nome: "Marcelo Oliveira", pos: ["LE"], ovr: 77}, {nome: "Cristian", pos: ["VOL"], ovr: 82}, {nome: "Elias", pos: ["MC"], ovr: 84}, {nome: "Douglas", pos: ["MEI", "MC"], ovr: 83}, {nome: "Jorge Henrique", pos: ["PE", "PD"], ovr: 81}, {nome: "Dentinho", pos: ["PD", "PE"], ovr: 80}, {nome: "Ronaldo Fenômeno", pos: ["CA"], ovr: 89}
+  ]},
+  { clube: "Santos", ano: 2010, elenco: [
+    {nome: "Rafael Cabral", pos: ["GOL"], ovr: 81}, {nome: "Pará", pos: ["LD", "LE"], ovr: 78}, {nome: "Edu Dracena", pos: ["ZAG"], ovr: 82}, {nome: "Durval", pos: ["ZAG"], ovr: 81}, {nome: "Alex Sandro", pos: ["LE"], ovr: 81}, {nome: "Arouca", pos: ["VOL"], ovr: 83}, {nome: "Wesley", pos: ["MC", "LD"], ovr: 82}, {nome: "Ganso", pos: ["MEI"], ovr: 86}, {nome: "Neymar", pos: ["PE"], ovr: 89}, {nome: "Madson", pos: ["PD", "MEI"], ovr: 79}, {nome: "André", pos: ["CA"], ovr: 82}
+  ]},
+  { clube: "Vasco da Gama", ano: 2011, elenco: [
+    {nome: "Fernando Prass", pos: ["GOL"], ovr: 83}, {nome: "Allan", pos: ["LD", "MC"], ovr: 79}, {nome: "Dedé", pos: ["ZAG"], ovr: 86}, {nome: "Anderson Martins", pos: ["ZAG"], ovr: 81}, {nome: "Márcio Careca", pos: ["LE"], ovr: 76}, {nome: "Rômulo", pos: ["VOL", "MC"], ovr: 81}, {nome: "Eduardo Costa", pos: ["MC"], ovr: 78}, {nome: "Felipe", pos: ["MEI", "LE"], ovr: 82}, {nome: "Diego Souza", pos: ["CA", "MEI"], ovr: 84}, {nome: "Eder Luis", pos: ["PD"], ovr: 81}, {nome: "Alecsandro", pos: ["PE", "CA"], ovr: 80}
+  ]},
+  { clube: "Flamengo", ano: 2013, elenco: [
+    {nome: "Felipe", pos: ["GOL"], ovr: 81}, {nome: "Léo Moura", pos: ["LD"], ovr: 83}, {nome: "Chicão", pos: ["ZAG"], ovr: 80}, {nome: "Wallace", pos: ["ZAG"], ovr: 79}, {nome: "André Santos", pos: ["LE", "MC"], ovr: 81}, {nome: "Amaral", pos: ["VOL"], ovr: 77}, {nome: "Luiz Antônio", pos: ["MC", "LD"], ovr: 79}, {nome: "Carlos Eduardo", pos: ["MEI"], ovr: 78}, {nome: "Paulinho", pos: ["PD"], ovr: 82}, {nome: "Hernane Brocador", pos: ["CA"], ovr: 85}, {nome: "Rafinha", pos: ["PE", "PD"], ovr: 78}
+  ]},
+  { clube: "Atlético Mineiro", ano: 2014, elenco: [
+    {nome: "Victor", pos: ["GOL"], ovr: 86}, {nome: "Marcos Rocha", pos: ["LD"], ovr: 83}, {nome: "Leonardo Silva", pos: ["ZAG"], ovr: 82}, {nome: "Jemerson", pos: ["ZAG"], ovr: 80}, {nome: "Douglas Santos", pos: ["LE"], ovr: 82}, {nome: "Leandro Donizete", pos: ["VOL"], ovr: 80}, {nome: "Rafael Carioca", pos: ["MC", "VOL"], ovr: 81}, {nome: "Dátolo", pos: ["MEI", "PE"], ovr: 83}, {nome: "Luan", pos: ["PD", "MC"], ovr: 82}, {nome: "Diego Tardelli", pos: ["PE", "CA"], ovr: 85}, {nome: "Jô", pos: ["CA"], ovr: 81}
+  ]},
+  { clube: "Palmeiras", ano: 2015, elenco: [
+    {nome: "Fernando Prass", pos: ["GOL"], ovr: 84}, {nome: "Lucas", pos: ["LD"], ovr: 79}, {nome: "Vitor Hugo", pos: ["ZAG"], ovr: 82}, {nome: "Jackson", pos: ["ZAG"], ovr: 78}, {nome: "Zé Roberto", pos: ["LE", "MC"], ovr: 83}, {nome: "Arouca", pos: ["VOL"], ovr: 80}, {nome: "Robinho", pos: ["MC", "MEI"], ovr: 81}, {nome: "Cleiton Xavier", pos: ["MEI"], ovr: 79}, {nome: "Dudu", pos: ["PE", "MEI"], ovr: 84}, {nome: "Gabriel Jesus", pos: ["PD", "CA"], ovr: 82}, {nome: "Lucas Barrios", pos: ["CA"], ovr: 83}
+  ]},
+  { clube: "Grêmio", ano: 2016, elenco: [
+    {nome: "Marcelo Grohe", pos: ["GOL"], ovr: 85}, {nome: "Edílson", pos: ["LD"], ovr: 80}, {nome: "Pedro Geromel", pos: ["ZAG"], ovr: 86}, {nome: "Kannemann", pos: ["ZAG"], ovr: 84}, {nome: "Marcelo Oliveira", pos: ["LE"], ovr: 78}, {nome: "Walace", pos: ["VOL"], ovr: 81}, {nome: "Maicon", pos: ["MC"], ovr: 82}, {nome: "Douglas", pos: ["MEI", "MC"], ovr: 83}, {nome: "Luan", pos: ["CA", "MEI"], ovr: 85}, {nome: "Ramiro", pos: ["PD", "VOL"], ovr: 79}, {nome: "Pedro Rocha", pos: ["PE"], ovr: 81}
+  ]},
+  { clube: "Cruzeiro", ano: 2017, elenco: [
+    {nome: "Fábio", pos: ["GOL"], ovr: 87}, {nome: "Ezequiel", pos: ["LD"], ovr: 76}, {nome: "Léo", pos: ["ZAG"], ovr: 80}, {nome: "Murilo", pos: ["ZAG"], ovr: 78}, {nome: "Diogo Barbosa", pos: ["LE"], ovr: 82}, {nome: "Henrique", pos: ["VOL"], ovr: 81}, {nome: "Lucas Silva", pos: ["MC"], ovr: 79}, {nome: "Thiago Neves", pos: ["MEI"], ovr: 86}, {nome: "Robinho", pos: ["PD", "MC"], ovr: 82}, {nome: "De Arrascaeta", pos: ["PE", "MEI"], ovr: 85}, {nome: "Rafael Sóbis", pos: ["CA"], ovr: 81}
+  ]},
+  { clube: "Athletico Paranaense", ano: 2019, elenco: [
+    {nome: "Santos", pos: ["GOL"], ovr: 84}, {nome: "Khellven", pos: ["LD"], ovr: 77}, {nome: "Robson Bambu", pos: ["ZAG"], ovr: 79}, {nome: "Léo Pereira", pos: ["ZAG"], ovr: 82}, {nome: "Márcio Azevedo", pos: ["LE"], ovr: 78}, {nome: "Wellington", pos: ["VOL"], ovr: 80}, {nome: "Bruno Guimarães", pos: ["MC", "VOL"], ovr: 85}, {nome: "Léo Cittadini", pos: ["MEI", "MC"], ovr: 80}, {nome: "Nikão", pos: ["PD", "MEI"], ovr: 82}, {nome: "Rony", pos: ["PE", "PD"], ovr: 83}, {nome: "Marco Ruben", pos: ["CA"], ovr: 81}
+  ]},
+  { clube: "Flamengo", ano: 2022, elenco: [
+    {nome: "Santos", pos: ["GOL"], ovr: 83}, {nome: "Rodinei", pos: ["LD"], ovr: 80}, {nome: "David Luiz", pos: ["ZAG"], ovr: 82}, {nome: "Léo Pereira", pos: ["ZAG"], ovr: 81}, {nome: "Filipe Luís", pos: ["LE"], ovr: 83}, {nome: "João Gomes", pos: ["VOL"], ovr: 82}, {nome: "Thiago Maia", pos: ["MC", "VOL"], ovr: 80}, {nome: "Everton Ribeiro", pos: ["MEI", "PD"], ovr: 84}, {nome: "Arrascaeta", pos: ["MEI", "PE"], ovr: 87}, {nome: "Gabigol", pos: ["PD", "CA"], ovr: 85}, {nome: "Pedro", pos: ["CA"], ovr: 86}
+  ]},
+  { clube: "São Paulo", ano: 2023, elenco: [
+    {nome: "Rafael", pos: ["GOL"], ovr: 82}, {nome: "Rafinha", pos: ["LD"], ovr: 81}, {nome: "Arboleda", pos: ["ZAG"], ovr: 83}, {nome: "Beraldo", pos: ["ZAG"], ovr: 82}, {nome: "Caio Paulista", pos: ["LE", "PE"], ovr: 79}, {nome: "Pablo Maia", pos: ["VOL"], ovr: 81}, {nome: "Alisson", pos: ["MC", "PD"], ovr: 80}, {nome: "Rodrigo Nestor", pos: ["MEI", "MC"], ovr: 81}, {nome: "Wellington Rato", pos: ["PD", "MEI"], ovr: 79}, {nome: "Lucas Moura", pos: ["PE", "MEI"], ovr: 84}, {nome: "Calleri", pos: ["CA"], ovr: 84}
+  ]}
+];
+
+const listaRivaisCopaDoBrasil = [
+  "Botafogo", "Goiás", "Ceará", "Figueirense", "Vitória", "Coritiba", "Ponte Preta", "Brasiliense",
+  "Bahia", "Sport", "Fortaleza", "Cuiabá", "Avaí", "Juventude", "Criciúma", "América-MG"
+];
+
+let taticaAtual = "4-3-3";
+let estiloAtual = "Equilibrado";
+let dificuldadeAtual = "Clássico";
+
+let clubeAtualSorteado = "";
+let anoAtualSorteado = 0;
+let poolAtletasDisponiveis = [];
+let atletaSelecionado = null;
+let escalacaoUsuario = {};
+let mapeamentoSlotsAtuais = [];
+
+let chavesCompletasJaSorteadas = [];
+let forcarSelecaoAntesDeNovoGiro = false;
+let totalChancesTroca = 3;
+
+// Histórico de anos bloqueados/filtrados no fluxo dinâmico do "Outro Time"
+let ultimoAnoBaseParaFiltroTime = null;
+
+// Variáveis de Torneio e Estatísticas
+let cronogramaDeJogos = [];
+let indiceDoJogoAtivo = 0;
+let velocidadeMilissegundos = 70;
+let golsProTotais = 0;
+let golsContraTotais = 0;
+let golsDosArtilheiros = {};
+
+const layoutsSistemas = {
+  "4-3-3": [{posicoes:["PE","CA","PD"]},{posicoes:["MC","MEI","MC"]},{posicoes:["LE","ZAG","ZAG","LD"]},{posicoes:["GOL"]}],
+  "4-4-2": [{posicoes:["CA","CA"]},{posicoes:["PE","MC","MC","PD"]},{posicoes:["LE","ZAG","ZAG","LD"]},{posicoes:["GOL"]}],
+  "3-5-2": [{posicoes:["CA","CA"]},{posicoes:["LE","MC","MEI","MC","LD"]},{posicoes:["ZAG","ZAG","ZAG"]},{posicoes:["GOL"]}],
+  "4-2-3-1": [{posicoes:["CA"]},{posicoes:["PE","MEI","PD"]},{posicoes:["MC","MC"]},{posicoes:["LE","ZAG","ZAG","LD"]},{posicoes:["GOL"]}],
+  "4-5-1": [{posicoes:["CA"]},{posicoes:["PE","MC","MEI","MC","PD"]},{posicoes:["LE","ZAG","ZAG","LD"]},{posicoes:["GOL"]}],
+  "3-4-3": [{posicoes:["PE","CA","PD"]},{posicoes:["LE","MC","MC","LD"]},{posicoes:["ZAG","ZAG","ZAG"]},{posicoes:["GOL"]}]
+};
+
+// Mapeador de flexibilidade de posições no campo
+const regrasDePosicao = {
+  "GOL":["GOL"],"LD":["LD"],"LE":["LE"],"ZAG":["ZAG"],"VOL":["VOL","MC"],
+  "MC":["MC","VOL"],"MEI":["MEI","MC"],"PE":["PE","CA"],"PD":["PD","CA"],"CA":["CA","PE","PD"]
+};
+
+function renderizarEstruturaCampo() {
+  const wrapper = document.getElementById("campo-linhas-pos");
+  wrapper.innerHTML = "";
+  mapeamentoSlotsAtuais = [];
+
+  const timeCompleto = Object.keys(escalacaoUsuario).length === 11;
+  const ocultarAtributo = (dificuldadeAtual === "De almanaque" && !timeCompleto);
+
+  layoutsSistemas[taticaAtual].forEach((linhaDados, indexLinha) => {
+    const divLinha = document.createElement("div");
+    divLinha.className = "pitch-row";
+
+    linhaDados.posicoes.forEach((siglaPos, indexSlot) => {
+      const idUnico = `${indexLinha}_${indexSlot}`;
+      mapeamentoSlotsAtuais.push({ id: idUnico, tipo: siglaPos });
+
+      const divSlot = document.createElement("div");
+      divSlot.className = "pitch-slot";
+
+      if (escalacaoUsuario[idUnico]) {
+        const j = escalacaoUsuario[idUnico];
+        divSlot.classList.add("filled");
+        
+        const exibicaoOvr = ocultarAtributo ? "?" : j.ovr;
+        divSlot.innerHTML = `<span style="font-size:14px; font-weight:800;">${exibicaoOvr}</span><span style="font-size:8px; max-width:62px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${j.nome}</span>`;
+        divSlot.onclick = () => desvincularJogadorDoSlot(idUnico);
+      } else {
+        divSlot.innerHTML = `<span>${siglaPos}</span>`;
+        
+        // CORREÇÃO POSIÇÃO: Verifica se QUALQUER UMA das posições do jogador se encaixa no slot desejado
+        if (atletaSelecionado) {
+          let posValida = false;
+          atletaSelecionado.pos.forEach(pAtual => {
+            if (regrasDePosicao[siglaPos] && regrasDePosicao[siglaPos].includes(pAtual)) {
+              posValida = true;
+            }
+          });
+
+          if (posValida) {
+            divSlot.classList.add("highlight");
+            divSlot.onclick = () => vincularJogadorAoSlot(idUnico, atletaSelecionado);
+          }
+        }
+      }
+      divLinha.appendChild(divSlot);
+    });
+    wrapper.appendChild(divLinha);
+  });
+  atualizarBoxScore();
+}
+
+function sortearEquipeDoAno() {
+  if (forcarSelecaoAntesDeNovoGiro) {
+    alert("Escolha um jogador do elenco atual na lista antes de realizar outro giro!");
+    return;
+  }
+
+  let disponiveis = bancoEquipesCampeas.filter(e => !chavesCompletasJaSorteadas.includes(`${e.clube}_${e.ano}`));
+  if (disponiveis.length === 0) {
+    alert("Todas as combinações históricas foram esgotadas!");
+    return;
+  }
+
+  let escolhida = disponiveis[Math.floor(Math.random() * disponiveis.length)];
+  clubeAtualSorteado = escolhida.clube;
+  anoAtualSorteado = escolhida.ano;
+  ultimoAnoBaseParaFiltroTime = escolhida.ano; // Guarda o marcador temporal inicial
+  poolAtletasDisponiveis = JSON.parse(JSON.stringify(escolhida.elenco));
+
+  aplicarElencoSorteadoNaMesa();
+}
+
+function aplicarElencoSorteadoNaMesa() {
+  document.getElementById("txt-clube-ano").innerText = `${clubeAtualSorteado} (${anoAtualSorteado})`;
+  atletaSelecionado = null;
+  forcarSelecaoAntesDeNovoGiro = true;
+  document.getElementById("btn-gerar-trigger").disabled = true;
+
+  atualizarEstadoDosBotoesDeTroca();
+  montarListaPoolInterface();
+  renderizarEstruturaCampo();
+}
+
+function trocarApenasAno() {
+  if (totalChancesTroca <= 0) return;
+
+  let disponiveisMesmoClube = bancoEquipesCampeas.filter(e => e.clube === clubeAtualSorteado && e.ano !== anoAtualSorteado);
+  
+  if (disponiveisMesmoClube.length === 0) {
+    alert(`Não há outros anos para o ${clubeAtualSorteado} registrados no sistema.`);
+    return;
+  }
+
+  totalChancesTroca--;
+  document.getElementById("txt-chances-contador").innerText = `Chances de troca: ${totalChancesTroca}`;
+
+  let escolhida = disponiveisMesmoClube[Math.floor(Math.random() * disponiveisMesmoClube.length)];
+  anoAtualSorteado = escolhida.ano;
+  ultimoAnoBaseParaFiltroTime = escolhida.ano; // Atualiza o ano base
+  poolAtletasDisponiveis = JSON.parse(JSON.stringify(escolhida.elenco));
+  aplicarElencoSorteadoNaMesa();
+}
+
+// CORREÇÃO PONTO 1: Filtro adaptável cronológico para "Outro Time"
+function trocarApenasTime() {
+  if (totalChancesTroca <= 0) return;
+
+  // Filtra equipes cadastradas ATÉ o ano base definido pelo último giro
+  let disponiveisRegraTempo = bancoEquipesCampeas.filter(e => e.ano <= ultimoAnoBaseParaFiltroTime && `${e.clube}_${e.ano}` !== `${clubeAtualSorteado}_${anoAtualSorteado}`);
+  
+  if (disponiveisRegraTempo.length === 0) {
+    alert(`Não foram localizados outros times campeões disponíveis até o ano de ${ultimoAnoBaseParaFiltroTime}.`);
+    return;
+  }
+
+  totalChancesTroca--;
+  document.getElementById("txt-chances-contador").innerText = `Chances de troca: ${totalChancesTroca}`;
+
+  let escolhida = disponiveisRegraTempo[Math.floor(Math.random() * disponiveisRegraTempo.length)];
+  
+  clubeAtualSorteado = escolhida.clube;
+  anoAtualSorteado = escolhida.ano;
+  
+  // Se o novo time sorteado for de um ano anterior, o próximo clique poderá achar qualquer um acima dele!
+  ultimoAnoBaseParaFiltroTime = escolhida.ano; 
+
+  poolAtletasDisponiveis = JSON.parse(JSON.stringify(escolhida.elenco));
+  aplicarElencoSorteadoNaMesa();
+}
+
+function atualizarEstadoDosBotoesDeTroca() {
+  const ativado = totalChancesTroca > 0 && forcarSelecaoAntesDeNovoGiro;
+  document.getElementById("btn-alt-time").disabled = !ativado;
+  document.getElementById("btn-alt-ano").disabled = !ativado;
+}
+
+function montarListaPoolInterface() {
+  const container = document.getElementById("container-pool");
+  container.innerHTML = "";
+
+  poolAtletasDisponiveis.forEach((atleta, idx) => {
+    const card = document.createElement("div");
+    card.className = "player-card";
+    const ovrLabel = (dificuldadeAtual === "De almanaque") ? "?" : atleta.ovr;
+
+    // Exibe as posições separadas por vírgula no card do jogador
+    const stringPosicoes = atleta.pos.join(", ");
+
+    card.innerHTML = `
+      <div>
+        <div style="font-size:12px;">${atleta.nome}</div>
+        <span style="font-size:9px; color:#666; font-weight:500;">${stringPosicoes}</span>
+      </div>
+      <div style="font-size:13px; color:#216335;">${ovrLabel}</div>
+    `;
+
+    card.onclick = () => {
+      atletaSelecionado = atleta;
+      atletaSelecionado.indexNoPool = idx;
+      renderizarEstruturaCampo();
+    };
+    container.appendChild(card);
+  });
+}
+
+function vincularJogadorAoSlot(slotId, atleta) {
+  chavesCompletasJaSorteadas.push(`${clubeAtualSorteado}_${anoAtualSorteado}`);
+  atleta.chaveOrigemEquipe = `${clubeAtualSorteado}_${anoAtualSorteado}`;
+  
+  escalacaoUsuario[slotId] = atleta;
+  atletaSelecionado = null;
+  forcarSelecaoAntesDeNovoGiro = false;
+
+  document.getElementById("btn-gerar-trigger").disabled = false;
+  document.getElementById("btn-alt-time").disabled = true;
+  document.getElementById("btn-alt-ano").disabled = true;
+  document.getElementById("container-pool").innerHTML = "";
+  document.getElementById("txt-clube-ano").innerText = "Sorteie um campeão!";
+
+  renderizarEstruturaCampo();
+}
+
+function desvincularJogadorDoSlot(slotId) {
+  const atleta = escalacaoUsuario[slotId];
+  if (atleta) {
+    chavesCompletasJaSorteadas = chavesCompletasJaSorteadas.filter(c => c !== atleta.chaveOrigemEquipe);
+  }
+  delete escalacaoUsuario[slotId];
+  renderizarEstruturaCampo();
+}
+
+function atualizarBoxScore() {
+  const listaResumo = document.getElementById("container-resumo-lista");
+  listaResumo.innerHTML = "";
+
+  let totalPreenchido = 0;
+  let somaGeral = 0;
+  let somaAtaque = 0, qtdAtaque = 0;
+  let somaDefesa = 0, qtdDefesa = 0;
+
+  const gruposAtaque = ["MEI", "MC", "CA", "PE", "PD"];
+  const gruposDefesa = ["VOL", "ZAG", "LE", "LD", "GOL"];
+
+  mapeamentoSlotsAtuais.forEach(slot => {
+    const rRow = document.createElement("div");
+    rRow.className = "box-score-row";
+    const j = escalacaoUsuario[slot.id];
+
+    if (j) {
+      totalPreenchido++;
+      somaGeral += j.ovr;
+
+      if (gruposAtaque.includes(slot.tipo)) { somaAtaque += j.ovr; qtdAtaque++; }
+      if (gruposDefesa.includes(slot.tipo)) { somaDefesa += j.ovr; qtdDefesa++; }
+
+      const timeCompleto = (totalPreenchido === 11);
+      const exibicaoOvr = (dificuldadeAtual === "De almanaque" && !timeCompleto) ? "?" : j.ovr;
+      rRow.innerHTML = `<span>${slot.tipo} &nbsp; <b>${j.nome}</b></span><span>${exibicaoOvr}</span>`;
+    } else {
+      rRow.innerHTML = `<span style="color:#bbb;">${slot.tipo} &nbsp; —</span><span style="color:#bbb;">—</span>`;
+    }
+    listaResumo.appendChild(rRow);
+  });
+
+  document.getElementById("txt-vagas-contador").innerText = `${totalPreenchido} / 11`;
+
+  if (dificuldadeAtual === "De almanaque" && totalPreenchido < 11) {
+    document.getElementById("txt-media-geral").innerText = "?";
+    document.getElementById("txt-media-ataque").innerText = "-";
+    document.getElementById("txt-media-defesa").innerText = "-";
+  } else {
+    document.getElementById("txt-media-geral").innerText = totalPreenchido > 0 ? Math.round(somaGeral / totalPreenchido) : 0;
+    document.getElementById("txt-media-ataque").innerText = qtdAtaque > 0 ? Math.round(somaAtaque / qtdAtaque) : "-";
+    document.getElementById("txt-media-defesa").innerText = qtdDefesa > 0 ? Math.round(somaDefesa / qtdDefesa) : "-";
+  }
+
+  document.getElementById("btn-ir-simulacao").style.display = (totalPreenchido === 11) ? "block" : "none";
+}
+
+function mudarTatica(val, elemento) {
+  taticaAtual = val; marcarBotaoAtivo(elemento); escalacaoUsuario = {};
+  chavesCompletasJaSorteadas = []; forcarSelecaoAntesDeNovoGiro = false;
+  document.getElementById("btn-gerar-trigger").disabled = false;
+  renderizarEstruturaCampo();
+}
+function mudarEstilo(val, elemento) { estiloAtual = val; marcarBotaoAtivo(elemento); renderizarEstruturaCampo(); }
+function mudarDificuldade(val, elemento) {
+  dificuldadeAtual = val; marcarBotaoAtivo(elemento);
+  totalChancesTroca = (val === "Clássico") ? 3 : 1;
+  document.getElementById("txt-chances-contador").innerText = `Chances de troca: ${totalChancesTroca}`;
+  renderizarEstruturaCampo();
+  if(poolAtletasDisponiveis.length > 0) montarListaPoolInterface();
+}
+function marcarBotaoAtivo(btn) { btn.parentNode.querySelectorAll("button").forEach(b => b.classList.remove("active")); btn.classList.add("active"); }
+
+function definirVelocidadeSim(mili, btn) {
+  velocidadeMilissegundos = mili;
+  btn.parentNode.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+function abrirTelaSimulacao() {
+  document.getElementById("screen-draft-principal").style.display = "none";
+  document.getElementById("screen-campanha-jogos").style.display = "block";
+
+  let embaralhado = [...listaRivaisCopaDoBrasil].sort(() => 0.5 - Math.random());
+  
+  golsProTotais = 0;
+  golsContraTotais = 0;
+  golsDosArtilheiros = {};
+
+  cronogramaDeJogos = [
+    { fase: "Oitavas", desc: "Oitavas de Final (Ida)", rival: embaralhado[0], tipo: "ida", concluido: false, gp: 0, gc: 0, logs: [] },
+    { fase: "Oitavas", desc: "Oitavas de Final (Volta)", rival: embaralhado[0], tipo: "volta", concluido: false, gp: 0, gc: 0, logs: [] },
+    
+    { fase: "Quartas", desc: "Quartas de Final (Ida)", rival: embaralhado[1], tipo: "ida", concluido: false, gp: 0, gc: 0, logs: [] },
+    { fase: "Quartas", desc: "Quartas de Final (Volta)", rival: embaralhado[1], tipo: "volta", concluido: false, gp: 0, gc: 0, logs: [] },
+    
+    { fase: "Semifinal", desc: "Semifinal (Ida)", rival: embaralhado[2], tipo: "ida", concluido: false, gp: 0, gc: 0, logs: [] },
+    { fase: "Semifinal", desc: "Semifinal (Volta)", rival: embaralhado[2], tipo: "volta", concluido: false, gp: 0, gc: 0, logs: [] },
+    
+    { fase: "Final", desc: "Grande Final (Jogo Único)", rival: embaralhado[3], tipo: "unica", concluido: false, gp: 0, gc: 0, logs: [] }
+  ];
+
+  indiceDoJogoAtivo = 0;
+  document.getElementById("container-botoes-pos-torneio").style.display = "none";
+  document.getElementById("btn-acao-simular").style.display = "block";
+  document.getElementById("btn-acao-simular").disabled = false;
+  
+  montarEstruturaCronogramaInterface();
+}
+
+function montarEstruturaCronogramaInterface() {
+  const container = document.getElementById("lista-partidas-container");
+  container.innerHTML = "";
+
+  cronogramaDeJogos.forEach((jg, i) => {
+    const box = document.createElement("div");
+    box.className = "match-row-box";
+    
+    let liberado = false;
+    if (i === 0 || i === indiceDoJogoAtivo || jg.concluido) liberado = true;
+    if (i > 0 && cronogramaDeJogos[i-1].concluido) liberado = true;
+
+    const nomeExibicaoRival = liberado ? jg.rival : "🔒 Oculto";
+    const statusTexto = jg.concluido ? "Concluído" : (i === indiceDoJogoAtivo ? "Pronto" : "Aguardando");
+
+    box.innerHTML = `
+      <div class="match-flex">
+        <div>
+          <span style="font-size:11px; color:#aa0000; display:block;">${jg.desc}</span>
+          <span style="font-size:14px;" id="txt-nome-rival-${i}">Seu Time vs ${nomeExibicaoRival}</span>
+        </div>
+        <div style="text-align:right;">
+          <span style="font-size:20px; font-weight:800; margin-right:15px;" id="txt-placar-${i}">${jg.gp} - ${jg.gc}</span>
+          <span style="font-size:12px; background:#ddd; padding:3px 6px; border-radius:4px;" id="txt-tempo-${i}">${statusTexto}</span>
+        </div>
+      </div>
+      <div class="match-logs" id="box-log-${i}" style="display:none;"></div>
+    `;
+    container.appendChild(box);
+  });
+}
+
+function iniciarPartidaAtualMinutoAMinuto() {
+  if (indiceDoJogoAtivo >= cronogramaDeJogos.length) return;
+
+  document.getElementById("btn-acao-simular").disabled = true;
+  let jg = cronogramaDeJogos[indiceDoJogoAtivo];
+  
+  document.getElementById(`txt-nome-rival-${indiceDoJogoAtivo}`).innerText = `Seu Time vs ${jg.rival}`;
+
+  let logBox = document.getElementById(`box-log-${indiceDoJogoAtivo}`);
+  let placarBox = document.getElementById(`txt-placar-${indiceDoJogoAtivo}`);
+  let tempoBox = document.getElementById(`txt-tempo-${indiceDoJogoAtivo}`);
+
+  logBox.style.display = "block";
+  jg.logs.push(`0' - 🏁 Apita o árbitro! Bola rolando para ${jg.desc}!`);
+  logBox.innerHTML = jg.logs.join("<br>");
+
+  let atletasDeLinhaEscalados = [];
+  Object.keys(escalacaoUsuario).forEach(key => {
+    let jgdr = escalacaoUsuario[key];
+    if (!jgdr.pos.includes("GOL")) atletasDeLinhaEscalados.push(jgdr.nome);
+  });
+
+  let min = 1;
+  function rodarMinuto() {
+    tempoBox.innerText = `${min}'`;
+
+    if (Math.random() < 0.04) { 
+      if (Math.random() > 0.46) {
+        jg.gp++;
+        golsProTotais++;
+        let autorDoGol = atletasDeLinhaEscalados[Math.floor(Math.random() * atletasDeLinhaEscalados.length)] || "Atacante";
+        
+        golsDosArtilheiros[autorDoGol] = (golsDosArtilheiros[autorDoGol] || 0) + 1;
+        jg.logs.push(`${min}' - ⚽ **GOOOOL DO SEU TIME!** Marcou **${autorDoGol}**! Excelente jogada ensaiada!`);
+      } else {
+        jg.gc++;
+        golsContraTotais++;
+        jg.logs.push(`${min}' - ⚽ Gol do adversário! Falha de marcação no contra-ataque.`);
+      }
+      placarBox.innerText = `${jg.gp} - ${jg.gc}`;
+      logBox.innerHTML = jg.logs.join("<br>");
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    min++;
+    if (min <= 90) {
+      setTimeout(rodarMinuto, velocidadeMilissegundos);
+    } else {
+      tempoBox.innerText = "FIM";
+      tempoBox.style.background = "#216335";
+      tempoBox.style.color = "#fff";
+      jg.concluido = true;
+
+      verificarEvolucaoDoTorneio();
+    }
+  }
+  setTimeout(rodarMinuto, velocidadeMilissegundos);
+}
+
+function verificarEvolucaoDoTorneio() {
+  let jgAtual = cronogramaDeJogos[indiceDoJogoAtivo];
+  
+  if (jgAtual.tipo === "volta") {
+    let jgIda = cronogramaDeJogos[indiceDoJogoAtivo - 1];
+    let totalMarcados = jgIda.gp + jgAtual.gp;
+    let totalSofridos = jgIda.gc + jgAtual.gc;
+
+    if (totalMarcados === totalSofridos) {
+      let venceuPenaltis = Math.random() > 0.5;
+      if (venceuPenaltis) {
+        jgAtual.logs.push(`⚠️ **FIM DO JOGO AGREGADO (${totalMarcados}-${totalSofridos}):** Seu time venceu a disputa por pênaltis de forma emocionante! 🎉`);
+      } else {
+        jgAtual.logs.push(`❌ **FIM DO JOGO AGREGADO (${totalMarcados}-${totalSofridos}):** Seu time foi eliminado nos pênaltis.`);
+        finalizarTorneioPrecocemente(false);
+        return;
+      }
+    } else if (totalMarcados < totalSofridos) {
+      jgAtual.logs.push(`❌ **FIM DE PAPO AGREGADO (${totalMarcados}-${totalSofridos}):** Seu time foi eliminado da competição.`);
+      finalizarTorneioPrecocemente(false);
+      return;
+    } else {
+      jgAtual.logs.push(`✅ **CLASSIFICADO! AGREGADO (${totalMarcados}-${totalSofridos}):** Seu time avança com propriedade!`);
+    }
+  } 
+  else if (jgAtual.tipo === "unica") {
+    if (jgAtual.gp < jgAtual.gc) {
+      jgAtual.logs.push(`🥈 **FIM DE JOGO:** Você lutou bravamente, mas ficou com o vice-campeonato.`);
+      finalizarTorneioPrecocemente(true);
+      return;
+    } else if (jgAtual.gp === jgAtual.gc) {
+      let venceuPenaltis = Math.random() > 0.5;
+      if (venceuPenaltis) {
+        jgAtual.logs.push(`🏆 **É CAMPEÃO!** Vitória dramática nos pênaltis! A Copa do Brasil é sua! 👑`);
+      } else {
+        jgAtual.logs.push(`🥈 **FIM DE JOGO:** Derrota cruel nos pênaltis na Grande Final.`);
+      }
+      finalizarTorneioPrecocemente(true);
+      return;
+    } else {
+      jgAtual.logs.push(`🏆 **É CAMPEÃO DA COPA DO BRASIL!** Festa completa! Título incontestável! 👑`);
+      finalizarTorneioPrecocemente(true);
+      return;
+    }
+  }
+
+  indiceDoJogoAtivo++;
+  document.getElementById("btn-acao-simular").disabled = false;
+  montarEstruturaCronogramaInterface();
+}
+
+function finalizarTorneioPrecocemente(chegouAoFim) {
+  document.getElementById("btn-acao-simular").style.display = "none";
+  document.getElementById("container-botoes-pos-torneio").style.display = "flex";
+  
+  if(!chegouAoFim) {
+    alert("Seu time foi eliminado. Você pode checar o card de desempenho ou repetir a escalação!");
+  } else {
+    alert("Fim da Copa do Brasil! Confira suas estatísticas finais!");
+  }
+}
+
+function exibirTelaDeCardsEstatisticas() {
+  document.getElementById("screen-campanha-jogos").style.display = "none";
+  document.getElementById("screen-card-stats").style.display = "block";
+
+  document.getElementById("stat-gols-pro").innerText = golsProTotais;
+  document.getElementById("stat-gols-contra").innerText = golsContraTotais;
+  document.getElementById("stat-saldo").innerText = (golsProTotais - golsContraTotais);
+
+  let principalArtilheiro = "Nenhum gol marcado";
+  let maxGols = 0;
+  for (let art in golsDosArtilheiros) {
+    if (golsDosArtilheiros[art] > maxGols) {
+      maxGols = golsDosArtilheiros[art];
+      principalArtilheiro = `${art} (${maxGols} ⚽)`;
+    }
+  }
+  document.getElementById("stat-artilheiro").innerText = principalArtilheiro;
+}
+
+function reiniciarJogoTotalmente() {
+  document.getElementById("screen-campanha-jogos").style.display = "none";
+  document.getElementById("screen-card-stats").style.display = "none";
+  document.getElementById("screen-draft-principal").style.display = "flex";
+
+  clubeAtualSorteado = "";
+  anoAtualSorteado = 0;
+  ultimoAnoBaseParaFiltroTime = null;
+  poolAtletasDisponiveis = [];
+  atletaSelecionado = null;
+  escalacaoUsuario = {};
+  chavesCompletasJaSorteadas = [];
+  forcarSelecaoAntesDeNovoGiro = false;
+  totalChancesTroca = (dificuldadeAtual === "Clássico") ? 3 : 1;
+
+  document.getElementById("txt-clube-ano").innerText = "Sorteie um campeão!";
+  document.getElementById("txt-chances-contador").innerText = `Chances de troca: ${totalChancesTroca}`;
+  document.getElementById("btn-gerar-trigger").disabled = false;
+  document.getElementById("container-pool").innerHTML = "";
+
+  atualizarEstadoDosBotoesDeTroca();
+  renderizarEstruturaCampo();
+}
+
+renderizarEstruturaCampo();
+</script>
+</body>
+</html>
